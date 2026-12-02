@@ -19,6 +19,9 @@ cp -r skills/ecosystem-analysis ~/.config/kilo/skills/ecosystem-analysis
 cp commands/*.md ~/.config/kilo/commands/
 mkdir -p ~/.config/kilo/agents
 cp agents/implementer.md ~/.config/kilo/agents/implementer.md
+# Home config dir is also loaded and currently wins for agents — mirror there too:
+mkdir -p ~/.kilo/agents
+cp agents/implementer.md ~/.kilo/agents/implementer.md
 ```
 
 ## Slash commands
@@ -40,7 +43,11 @@ Note: Kilo ships a built-in `/review` command (single-pass review of uncommitted
 
 ## Implementer agent
 
-`agents/implementer.md` is a dedicated agent (`mode: all`) with `edit: {"**": "allow"}` plus `bash`/`read` allow, so `/implement-plan` runs without approval prompts — including changes to `AGENTS.md`. It is intentionally scoped: the default `code` agent stays interactive. For the pipeline to read the inner command files, `~/.config/kilo/kilo.jsonc` needs `"/home/kirill/.config/kilo/commands/*": "allow"` under `permission.external_directory`.
+`agents/implementer.md` is a dedicated agent (`mode: all`) with `edit: {"**": "allow"}` plus `bash`/`read` allow, so `/implement-plan` runs without approval prompts — including changes to `AGENTS.md`. It is intentionally scoped: the default `code` agent stays interactive. For the pipeline to read the inner command files, `~/.config/kilo/kilo.jsonc` needs `"/Users/kirillmakeev/.config/kilo/commands/*": "allow"` under `permission.external_directory`.
+
+When asked to create a plan file (outside `/implement-plan`, which supplies an explicit path), the agent writes it to `<repo-root>/.kilo/plans/<epoch-ms>-<slug>.md` inside a git repo, or to the shared `~/.local/share/kilo/plans/` (respecting `$XDG_DATA_HOME`) when there is no repo — never into the project root.
+
+Note: both `~/.config/kilo/agents/` and `~/.kilo/agents/` are loaded, and the home dir currently wins, so keep the two copies of `implementer.md` in sync with the repo file.
 
 ## Vision skill
 
